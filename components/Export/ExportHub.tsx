@@ -423,7 +423,7 @@ export function ExportHub({ isOpen, onClose, expenses }: ExportHubProps) {
                       ? 'Export Complete!'
                       : typeof STEP_LABELS[exportJob.step] === 'function'
                         ? (STEP_LABELS[exportJob.step] as (d: string) => string)(exportJob.dest.name)
-                        : STEP_LABELS[exportJob.step]
+                        : STEP_LABELS[exportJob.step] as string
                     }
                   </p>
                   {exportJob.step < 3 && (

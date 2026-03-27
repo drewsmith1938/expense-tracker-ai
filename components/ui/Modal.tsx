@@ -36,15 +36,22 @@ export function Modal({ isOpen, onClose, title, children, size = 'md' }: ModalPr
 
   useEffect(() => {
     if (isOpen) {
-      setClosing(false);
-      setMounted(true);
-    } else if (mounted) {
-      setClosing(true);
       const t = setTimeout(() => {
+        setClosing(false);
+        setMounted(true);
+      }, 0);
+      return () => clearTimeout(t);
+    } else if (mounted) {
+      // Defer to avoid synchronous setState in effect
+      const tStart = setTimeout(() => setClosing(true), 0);
+      const tEnd = setTimeout(() => {
         setMounted(false);
         setClosing(false);
       }, 200);
-      return () => clearTimeout(t);
+      return () => {
+        clearTimeout(tStart);
+        clearTimeout(tEnd);
+      };
     }
   }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
