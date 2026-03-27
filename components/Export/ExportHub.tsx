@@ -234,6 +234,23 @@ export function ExportHub({ isOpen, onClose, expenses }: ExportHubProps) {
   // Schedule saving indicator
   const [scheduleSaved, setScheduleSaved] = useState(false);
 
+  // Open/close animation state
+  const [mounted,  setMounted]  = useState(isOpen);
+  const [visible,  setVisible]  = useState(isOpen);
+
+  useEffect(() => {
+    if (isOpen) {
+      setMounted(true);
+      // defer one tick so the translate-x-full starting state is painted first
+      const t = setTimeout(() => setVisible(true), 0);
+      return () => clearTimeout(t);
+    } else if (mounted) {
+      setVisible(false);
+      const t = setTimeout(() => setMounted(false), 280);
+      return () => clearTimeout(t);
+    }
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Load from localStorage on mount
   useEffect(() => {
     setHistory(loadHistory());
@@ -338,7 +355,7 @@ export function ExportHub({ isOpen, onClose, expenses }: ExportHubProps) {
     [history, sharingId]
   );
 
-  if (!isOpen) return null;
+  if (!mounted) return null;
 
   const STEP_LABELS = [
     'Preparing data…',
@@ -352,10 +369,17 @@ export function ExportHub({ isOpen, onClose, expenses }: ExportHubProps) {
   return (
     <div className="fixed inset-0 z-50 flex">
       {/* Backdrop */}
-      <div className="flex-1 bg-black/30 backdrop-blur-sm" onClick={onClose} />
+      <div
+        className={`flex-1 bg-black/30 backdrop-blur-sm transition-opacity ease-out ${visible ? 'opacity-100' : 'opacity-0'}`}
+        style={{ transitionDuration: '280ms' }}
+        onClick={onClose}
+      />
 
       {/* Drawer */}
-      <div className="flex flex-col w-full max-w-[680px] bg-white shadow-2xl h-full">
+      <div
+        className={`flex flex-col w-full max-w-[680px] bg-white shadow-2xl h-full transition-transform ease-out ${visible ? 'translate-x-0' : 'translate-x-full'}`}
+        style={{ transitionDuration: '280ms' }}
+      >
 
         {/* ── Dark header ── */}
         <div className="shrink-0 bg-gradient-to-r from-slate-900 to-slate-800 px-5 py-4">
