@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import { useExpenses } from '@/hooks/useExpenses';
 import { useToast } from '@/components/ui/Toast';
-import { filterExpenses, exportToCSV } from '@/lib/utils';
+import { filterExpenses } from '@/lib/utils';
 import { Expense, ExpenseFormData, FilterState } from '@/lib/types';
 import { FilterBar } from '@/components/Expenses/FilterBar';
 import { ExpenseList } from '@/components/Expenses/ExpenseList';
 import { ExpenseForm } from '@/components/Expenses/ExpenseForm';
+import { ExportModal } from '@/components/Export/ExportModal';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Plus, Download } from 'lucide-react';
@@ -25,6 +26,7 @@ export default function ExpensesPage() {
 
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isExportOpen, setIsExportOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -61,13 +63,8 @@ export default function ExpensesPage() {
     showToast('Expense deleted', 'error');
   }
 
-  function handleExport() {
-    if (filtered.length === 0) {
-      showToast('No expenses to export', 'info');
-      return;
-    }
-    exportToCSV(filtered);
-    showToast(`Exported ${filtered.length} expenses to CSV`, 'info');
+  function handleOpenExport() {
+    setIsExportOpen(true);
   }
 
   if (!isLoaded) {
@@ -90,9 +87,9 @@ export default function ExpensesPage() {
           <p className="text-slate-500 mt-1">Manage all your transactions</p>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="secondary" onClick={handleExport} size="md">
+          <Button variant="secondary" onClick={handleOpenExport} size="md">
             <Download size={16} />
-            Export CSV
+            Export
           </Button>
           <Button variant="primary" onClick={handleOpenAdd} size="md">
             <Plus size={16} />
@@ -123,6 +120,15 @@ export default function ExpensesPage() {
           onCancel={handleCloseModal}
         />
       </Modal>
+
+      {/* Export Modal */}
+      <ExportModal
+        isOpen={isExportOpen}
+        onClose={() => setIsExportOpen(false)}
+        expenses={expenses}
+        onSuccess={msg => showToast(msg, 'success')}
+        onError={msg => showToast(msg, 'error')}
+      />
     </div>
   );
 }
