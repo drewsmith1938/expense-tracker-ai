@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Receipt, TrendingUp, BarChart3 } from 'lucide-react';
+import { LayoutDashboard, Receipt, TrendingUp, BarChart3, PieChart } from 'lucide-react';
 import { clsx } from 'clsx';
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/expenses', label: 'Expenses', icon: Receipt },
   { href: '/analytics', label: 'Analytics', icon: BarChart3 },
+  { href: '/top-categories', label: 'Top Categories', icon: PieChart },
 ];
 
 export function Navigation() {
